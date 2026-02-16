@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>بستان حبنا - عام كامل 🌸</title>
+    <style>
+        :root {
+            --primary-purple: #7b1fa2;
+            --light-purple: #9c27b0;
+            --bg-gradient: linear-gradient(135deg, #f5efff 0%, #e1bee7 100%);
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: var(--bg-gradient);
+            height: 100vh;
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.96);
+            padding: 30px;
+            border-radius: 40px;
+            border: 6px solid var(--primary-purple); 
+            box-shadow: 0 25px 60px rgba(123, 31, 162, 0.3);
+            text-align: center;
+            z-index: 100;
+            width: 90%;
+            max-width: 450px;
+            backdrop-filter: blur(15px);
+            transition: all 0.6s ease;
+        }
+
+        .hidden { display: none; }
+        .visible { display: block; animation: softFadeIn 0.8s forwards; }
+
+        @keyframes softFadeIn { to { opacity: 1; transform: scale(1); } }
+
+        input {
+            width: 80%;
+            padding: 12px;
+            margin: 20px 0;
+            border: 2px solid #e1bee7;
+            border-radius: 50px;
+            text-align: center;
+            outline: none;
+        }
+
+        button {
+            background: linear-gradient(45deg, var(--primary-purple), var(--light-purple));
+            color: white;
+            border: none;
+            padding: 12px 35px;
+            border-radius: 50px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        /* حاوية الرسالة الطويلة */
+        #messageBox {
+            max-height: 350px;
+            overflow-y: auto;
+            text-align: right;
+            padding: 15px;
+            background: #fffafa;
+            border-radius: 20px;
+            border: 1px solid #ffcce0;
+            margin: 15px 0;
+            line-height: 1.8;
+            font-size: 1.05rem;
+            color: #333;
+            scrollbar-width: thin;
+        }
+
+        .flower {
+            position: absolute;
+            width: 40px;
+            height: 40px;
+            z-index: 1;
+            top: -50px;
+            animation: slowFall linear forwards;
+            cursor: pointer;
+        }
+
+        .petal { position: absolute; width: 20px; height: 20px; border-radius: 50% 50% 0 50%; }
+        .p1 { transform: rotate(0deg) translate(8px); }
+        .p2 { transform: rotate(72deg) translate(8px); }
+        .p3 { transform: rotate(144deg) translate(8px); }
+        .p4 { transform: rotate(216deg) translate(8px); }
+        .p5 { transform: rotate(288deg) translate(8px); }
+        .center { position: absolute; width: 10px; height: 10px; background: #ffdb58; border-radius: 50%; top: 50%; left: 50%; transform: translate(-50%, -50%); z-index: 2; }
+
+        @keyframes slowFall {
+            0% { transform: translateY(0vh) rotate(0deg); opacity: 0; }
+            10% { opacity: 1; }
+            100% { transform: translateY(115vh) rotate(360deg); opacity: 0; }
+        }
+
+        #popup {
+            position: fixed;
+            top: 50%; left: 50%;
+            transform: translate(-50%, -50%) scale(0);
+            background: white;
+            padding: 20px;
+            border-radius: 25px;
+            border: 3px solid var(--primary-purple);
+            z-index: 1000;
+            text-align: center;
+            transition: 0.4s;
+        }
+        #popup.show { transform: translate(-50%, -50%) scale(1); }
+    </style>
+</head>
+<body>
+
+    <div id="garden"></div>
+
+    <div class="card" id="loginArea">
+        <h2>أهلا بأغلي الناس🌸</h2>
+        <p>السر مخفي في الورود.. اضغط عليها👀!</p>
+        <input type="text" id="passInput" placeholder="أدخل كلمة السر">
+        <br>
+        <button onclick="checkAccess()">دخول للبستان</button>
+        <p id="error" style="color:#d32f2f; display:none; margin-top:10px;">السر خاطئ يا بطل!</p>
+    </div>
+
+    <div class="card hidden" id="messageArea">
+        <h2 style="color: var(--primary-purple); margin: 0;">أجمل سنة في حياتي ❤️</h2>
+        
+        <div id="messageBox">
+            <span id="typingText"></span>
+        </div>
+
+        <p style="font-size: 0.8rem; color: #777;">كل عام وإنتي منورة دنيتي يا جنجونتي 🫂</p>
+    </div>
+
+    <div id="popup">
+        <h3 id="popTitle" style="color: var(--primary-purple);"></h3>
+        <p id="popText"></p>
+        <button onclick="closePop()">إغلاق 💖</button>
+    </div>
+
+    <audio id="pianoMusic" loop>
+        <source src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-8.mp3" type="audio/mpeg">
+    </audio>
+
+    <script>
+        let isLoggedIn = false;
+        const fullMessage = `احمم احمم النهارده احنا كملنا سنة مع بعض بحلوها بمرها بأيامها الحلوة و الصعبة سنة حصل فيها كل حاجه زعلنا من بعض كتير واتخانقنا كتيير بس في الاول والاخر عارفين ان احنا ملناش غير بعض مهما حصل و مش هنسي ايامنا الحلوه اللي عشناها وهنعيشها سوا مع بعض عشان اللحظه جنبك ومعاكي مبتتنسيش ..بحبك مووت مووت ي أحلي بنوته شافتها عيوني ... الأيام جريت بينا وعد علينا سنة كاملة وكانت احلي سنة في حياتي معاكي عرفت يعني ايه حب عرفت ازاي احب حد .. صراحة مكنتش اتوقع اني أحب حد الحب ده كله .. بحبك بحبك مووت ي بنوتي. ي صغنتوته بعشقك.... و زي ما وعدتك اني هفضل جنبك وعدي ليكي هيفضل مستمر لان طالما وعدتك بحاجه استحالة ارجع فيها ي فلتي ..... مفيش أحلي من ضحكتك وابتسامتك الحلوة اللي بتحلي الدنيا وبتنسيني همومي مهما كانت اي أو حضنك اللي بيعدل اي حاجه مهما كان مزاجي وحش او مش في المود بحبك ي صغننه .. و بم اننا داخلين علي ايام مفترجه ف يارب دايما تبقي كويسة ي جنجونتي ومفيش حاجه تزعلك ... يا رب اجمعنا في بيت واحد انا والبنوته بتاعتي وخلي كل ايامنا حلوة يا رب 🤲 .. و ابعد عنا اي مشاكل او اي حاجه وحشه🤲 ... بحبك ي بنوتي ي سر سعادتي ي صغنتوته🫂🫂🫂`;
+
+        const garden = document.getElementById('garden');
+        const colors = [['#ba68c8', '#f3e5f5'], ['#ff4d6d', '#ffb7b2'], ['#9c27b0', '#e1bee7']];
+
+        function createFlower() {
+            const flower = document.createElement('div');
+            flower.className = 'flower';
+            const colorPair = colors[Math.floor(Math.random() * colors.length)];
+            flower.innerHTML = `<div class="center"></div>` + [1,2,3,4,5].map(n => `<div class="petal p${n}" style="background: radial-gradient(circle, ${colorPair[1]}, ${colorPair[0]})"></div>`).join('');
+            flower.style.left = Math.random() * 95 + '%';
+            const duration = Math.random() * 5 + 10;
+            flower.style.animationDuration = duration + 's';
+            
+            flower.onclick = () => {
+                document.getElementById('popTitle').innerText = isLoggedIn ? "همسة حب:" : "كلمة السر هي:";
+                document.getElementById('popText').innerText = isLoggedIn ? "أحبك يا جنجونتي" : "You and I forever";
+                document.getElementById('popup').classList.add('show');
+            };
+            garden.appendChild(flower);
+            setTimeout(() => flower.remove(), duration * 1000);
+        }
+
+        setInterval(createFlower, 2000);
+
+        function typeWriter(text, i) {
+            if (i < text.length) {
+                document.getElementById("typingText").innerHTML += text.charAt(i);
+                document.getElementById("messageBox").scrollTop = document.getElementById("messageBox").scrollHeight;
+                setTimeout(() => typeWriter(text, i + 1), 50);
+            }
+        }
+
+        function checkAccess() {
+            const val = document.getElementById('passInput').value;
+            if (val === "You and I forever") {
+                isLoggedIn = true;
+                document.getElementById('pianoMusic').volume = 0.2;
+                document.getElementById('pianoMusic').play();
+                document.getElementById('loginArea').classList.add('hidden');
+                setTimeout(() => {
+                    document.getElementById('messageArea').classList.remove('hidden');
+                    document.getElementById('messageArea').classList.add('visible');
+                    typeWriter(fullMessage, 0);
+                }, 500);
+            } else {
+                document.getElementById('error').style.display = 'block';
+            }
+        }
+
+        function closePop() { document.getElementById('popup').classList.remove('show'); }
+    </script>
+</body>
+</html>
